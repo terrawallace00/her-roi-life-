@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Her ROI Life"/>
+<meta name="theme-color" content="#C9A84C"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Her ROI Life — 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --cream:#FAF6F0;
+  --warm-white:#FDF9F4;
+  --gold:#C9A84C;
+  --gold-light:#E8D4A0;
+  --gold-dark:#8B6914;
+  --espresso:#2C1A0E;
+  --cocoa:#4A2C1A;
+  --blush:#E8C4B0;
+  --sage:#8BA888;
+  --terracotta:#C4704A;
+  --deep-green:#2D4A3E;
+  --bg-dark:#0e0c09;
+  --surface-dark:#161210;
+  --border-dark:#2a2418;
+  --muted-dark:#c8bfaf;
+  --dim-dark:#6a6050;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'Cormorant Garamond',serif;
+  background:var(--espresso);
+  color:var(--espresso);
+  max-width:430px;
+  margin:0 auto;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ══ SPLASH ══ */
+#splash{
+  position:fixed;inset:0;z-index:999;
+  background:var(--espresso);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  transition:opacity 0.7s ease;
+}
+#splash.out{opacity:0;pointer-events:none;}
+.splash-logo{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(52px,14vw,80px);
+  font-weight:900;color:var(--cream);
+  line-height:0.88;text-align:center;
+  opacity:0;animation:fadeUp 0.9s ease forwards 0.2s;
+}
+.splash-logo em{font-style:italic;color:var(--gold);}
+.splash-tag{
+  font-family:'DM Mono',monospace;
+  font-size:10px;letter-spacing:4px;
+  color:var(--gold);text-transform:uppercase;
+  margin-top:18px;
+  opacity:0;animation:fadeUp 0.9s ease forwards 0.6s;
+}
+.splash-line{
+  width:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  margin:20px auto 0;
+  animation:expand 1s ease forwards 1s;
+}
+@keyframes expand{to{width:80px;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* ══ APP SHELL ══ */
+#app{
+  display:flex;flex-direction:column;
+  height:100vh;height:100dvh;
+  overflow:hidden;
+}
+
+/* ── TOP BAR ── */
+.topbar{
+  padding:calc(var(--safe-top) + 12px) 20px 10px;
+  background:var(--espresso);
+  border-bottom:1px solid rgba(201,168,76,0.15);
+  flex-shrink:0;position:relative;z-index:5;
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;}
+.brand{
+  font-family:'Playfair Display',serif;
+  font-size:16px;font-style:italic;
+  color:var(--gold);letter-spacing:0.04em;
+}
+.topbar-date{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:2px;
+  color:rgba(250,246,240,0.35);
+  text-transform:uppercase;
+}
+.topbar-sub{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:3px;
+  color:rgba(201,168,76,0.4);
+  text-transform:uppercase;
+  margin-top:3px;
+}
+
+/* ── TABS ── */
+.tabs{
+  display:flex;
+  background:var(--espresso);
+  border-top:1px solid rgba(201,168,76,0.12);
+  padding-bottom:var(--safe-bottom);
+  flex-shrink:0;z-index:5;
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:3px;padding:9px 4px 8px;
+  cursor:pointer;border:none;background:none;
+  transition:all 0.2s;position:relative;
+}
+.tab-icon{font-size:18px;line-height:1;transition:transform 0.2s;}
+.tab-label{
+  font-family:'DM Mono',monospace;
+  font-size:8px;letter-spacing:0.1em;
+  text-transform:uppercase;color:rgba(250,246,240,0.25);
+  transition:color 0.2s;
+}
+.tab.active .tab-label{color:var(--gold);}
+.tab.active .tab-icon{transform:translateY(-2px);}
+.tab-pip{
+  position:absolute;top:5px;
+  width:3px;height:3px;border-radius:50%;
+  background:var(--gold);opacity:0;transition:opacity 0.2s;
+}
+.tab.active .tab-pip{opacity:1;}
+
+/* ── PAGES ── */
+.pages{flex:1;overflow:hidden;position:relative;}
+.page{
+  position:absolute;inset:0;
+  overflow-y:auto;overflow-x:hidden;
+  opacity:0;pointer-events:none;
+  transform:translateY(6px);
+  transition:opacity 0.28s ease,transform 0.28s ease;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.page::-webkit-scrollbar{display:none;}
+.page.active{opacity:1;pointer-events:all;transform:translateY(0);}
+
+/* ══ HOME PAGE ══ */
+#page-home{background:var(--espresso);}
+.home-hero{
+  padding:28px 22px 20px;
+  border-bottom:1px solid rgba(201,168,76,0.1);
+}
+.home-greeting{
+  font-family:'Playfair Display',serif;
+  font-size:30px;font-weight:700;
+  color:var(--cream);line-height:1.15;
+}
+.home-greeting em{font-style:italic;color:var(--gold);}
+.home-date-full{
+  font-family:'Cormorant Garamond',serif;
+  font-size:13px;font-style:italic;
+  color:rgba(250,246,240,0.4);margin-top:5px;
+}
+
+.scripture-card{
+  margin:16px 20px 0;
+  background:rgba(201,168,76,0.06);
+  border:1px solid rgba(201,168,76,0.2);
+  border-left:3px solid var(--gold);
+  border-radius:3px;
+  padding:16px;
+  position:relative;overflow:hidden;
+}
+.scripture-card::before{
+  content:'\201C';
+  position:absolute;top:-12px;right:10px;
+  font-family:'Playfair Display',serif;
+  font-size:80px;color:rgba(201,168,76,0.08);
+  line-height:1;pointer-events:none;
+}
+.sc-label{
+  font-family:'DM Mono',monospace;
+  font-size:8px;letter-spacing:3px;
+  color:var(--gold);text-transform:uppercase;
+  margin-bottom:9px;
+}
+.sc-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:15px;font-style:italic;
+  color:var(--cream);line-height:1.65;
+  margin-bottom:7px;
+}
+.sc-ref{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:2px;
+  color:rgba(201,168,76,0.6);
+}
+
+/* Progress bar on home */
+.home-progress{
+  margin:16px 20px 0;
+  background:rgba(201,168,76,0.04);
+  border:1px solid rgba(201,168,76,0.12);
+  border-radius:3px;padding:14px 16px;
+}
+.hp-label{
+  font-family:'DM Mono',monospace;
+  font-size:8px;letter-spacing:3px;
+  color:rgba(201,168,76,0.5);text-transform:uppercase;
+  margin-bottom:8px;display:flex;justify-content:space-between;
+}
+.hp-bar-wrap{
+  height:3px;background:rgba(201,168,76,0.1);
+  border-radius:1px;overflow:hidden;
+}
+.hp-bar-fill{
+  height:100%;background:linear-gradient(90deg,var(--gold-dark),var(--gold));
+  border-radius:1px;transition:width 1.2s ease;
+}
+.hp-stats{
+  display:flex;justify-content:space-between;
+  margin-top:7px;font-family:'DM Mono',monospace;
+  font-size:9px;color:rgba(201,168,76,0.4);
+}
+
+.home-nav{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:8px;margin:14px 20px 28px;
+}
+.hnc{
+  background:rgba(250,246,240,0.03);
+  border:1px solid rgba(201,168,76,0.12);
+  border-radius:3px;padding:16px 14px;
+  cursor:pointer;transition:all 0.2s;
+}
+.hnc:active{transform:scale(0.97);}
+.hnc-icon{font-size:20px;margin-bottom:6px;}
+.hnc-title{
+  font-family:'Playfair Display',serif;
+  font-size:14px;font-weight:600;color:var(--cream);
+  margin-bottom:3px;
+}
+.hnc-desc{
+  font-family:'Cormorant Garamond',serif;
+  font-size:12px;font-style:italic;
+  color:rgba(250,246,240,0.35);line-height:1.4;
+}
+
+/* Mantra strip */
+.mantra-strip{
+  background:var(--gold);
+  padding:10px 0;overflow:hidden;
+  white-space:nowrap;margin-top:14px;
+}
+.mantra-track{
+  display:inline-flex;
+  animation:scroll 28s linear infinite;
+}
+@keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.mantra-item{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--espresso);
+  padding:0 28px;
+}
+
+/* ══ PLANNER PAGE ══ */
+#page-planner{background:var(--cream);}
+
+.planner-top{
+  background:var(--espresso);
+  padding:20px 20px 16px;
+  border-bottom:2px solid var(--gold-light);
+}
+.planner-top-row{
+  display:flex;align-items:center;
+  justify-content:space-between;margin-bottom:12px;
+}
+.planner-title{
+  font-family:'Playfair Display',serif;
+  font-size:20px;font-weight:700;
+  color:var(--cream);
+}
+.planner-year{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:3px;
+  color:rgba(201,168,76,0.5);
+}
+.q-tabs{display:flex;gap:6px;}
+.q-tab{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;
+  padding:5px 11px;
+  background:rgba(250,246,240,0.05);
+  border:1px solid rgba(201,168,76,0.2);
+  color:rgba(250,246,240,0.4);
+  cursor:pointer;transition:all 0.18s;border-radius:2px;
+}
+.q-tab.active{
+  background:var(--gold);
+  border-color:var(--gold);
+  color:var(--espresso);font-weight:700;
+}
+
+.progress-strip{
+  padding:16px 20px;
+  background:var(--warm-white);
+  border-bottom:1px solid rgba(44,26,14,0.08);
+}
+.ps-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.ps-title{
+  font-family:'Playfair Display',serif;
+  font-size:14px;font-weight:600;color:var(--espresso);
+}
+.ps-pct{
+  font-family:'Playfair Display',serif;
+  font-size:22px;font-weight:900;
+  color:var(--gold-dark);
+}
+.ps-bar-wrap{
+  height:4px;background:rgba(44,26,14,0.08);
+  border-radius:2px;overflow:hidden;
+}
+.ps-bar-fill{
+  height:100%;
+  transition:width 1s ease;
+  border-radius:2px;
+}
+.q1-fill{background:linear-gradient(90deg,var(--sage),var(--deep-green));}
+.q2-fill{background:linear-gradient(90deg,var(--gold),var(--gold-dark));}
+.q3-fill{background:linear-gradient(90deg,var(--terracotta),var(--cocoa));}
+.q4-fill{background:linear-gradient(90deg,var(--blush),var(--terracotta));}
+.ps-sub{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:1px;
+  color:rgba(44,26,14,0.35);margin-top:5px;
+}
+
+.q-panel{display:none;padding:16px 20px 32px;}
+.q-panel.active{display:block;}
+
+.q-panel-header{
+  margin-bottom:14px;
+}
+.q-panel-num{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:3px;
+  text-transform:uppercase;margin-bottom:3px;
+}
+.q1-color{color:var(--deep-green);}
+.q2-color{color:var(--gold-dark);}
+.q3-color{color:var(--terracotta);}
+.q4-color{color:var(--cocoa);}
+
+.q-panel-title{
+  font-family:'Playfair Display',serif;
+  font-size:26px;font-weight:700;color:var(--espresso);
+}
+.q-panel-theme{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:15px;
+  color:var(--cocoa);opacity:0.7;margin-top:2px;
+}
+
+.init-list{display:flex;flex-direction:column;gap:8px;}
+
+.init-item{
+  display:flex;align-items:flex-start;gap:11px;
+  padding:12px 14px;
+  background:rgba(44,26,14,0.025);
+  border-radius:2px;
+  cursor:pointer;transition:background 0.18s;
+}
+.init-item:active{background:rgba(44,26,14,0.07);}
+.init-item.checked{opacity:0.45;}
+.init-item.checked .init-text{text-decoration:line-through;}
+
+.init-check{
+  width:19px;height:19px;
+  border:1.5px solid rgba(44,26,14,0.2);
+  border-radius:50%;flex-shrink:0;
+  margin-top:2px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.init-item.checked .init-check{
+  background:var(--gold);border-color:var(--gold);
+}
+.init-item.checked .init-check::after{
+  content:'✓';font-size:10px;
+  color:white;font-weight:bold;
+}
+.init-emoji{font-size:15px;margin-top:1px;flex-shrink:0;}
+.init-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:16px;line-height:1.4;color:var(--espresso);
+}
+.init-note{
+  font-size:12px;font-style:italic;
+  color:var(--cocoa);opacity:0.6;
+  display:block;margin-top:2px;
+}
+
+/* Anchors section inside planner */
+.anchors-block{
+  margin:8px 0 0;
+  background:var(--espresso);
+  padding:20px;
+  border-radius:3px;
+}
+.ab-label{
+  font-family:'DM Mono',monospace;
+  font-size:8px;letter-spacing:3px;
+  color:var(--gold);text-transform:uppercase;
+  margin-bottom:12px;
+}
+.anchor-pill{
+  background:rgba(201,168,76,0.08);
+  border:1px solid rgba(201,168,76,0.2);
+  color:var(--cream);
+  padding:10px 14px;
+  font-family:'Cormorant Garamond',serif;
+  font-size:14px;
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:6px;border-radius:2px;
+}
+
+/* ══ BRIEF PAGE ══ */
+#page-brief{background:var(--bg-dark);}
+
+.brief-top{
+  padding:18px 20px 14px;
+  background:var(--bg-dark);
+  border-bottom:1px solid var(--border-dark);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.brief-page-title{
+  font-family:'Playfair Display',serif;
+  font-size:20px;font-weight:700;color:var(--cream);
+}
+.btn-refresh{
+  background:none;
+  border:1px solid rgba(201,168,76,0.2);
+  border-radius:20px;padding:5px 12px;
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:1px;
+  color:rgba(201,168,76,0.5);
+  cursor:pointer;transition:all 0.2s;
+}
+.btn-refresh:hover{border-color:var(--gold);color:var(--gold);}
+.btn-refresh:disabled{opacity:0.3;cursor:default;}
+
+.brief-body{padding:16px 20px 32px;}
+
+.api-setup-card{
+  background:var(--surface-dark);
+  border:1px solid var(--border-dark);
+  border-radius:3px;padding:24px 20px;
+  text-align:center;
+}
+.asc-title{
+  font-family:'Playfair Display',serif;
+  font-size:20px;font-weight:700;color:var(--cream);
+  margin-bottom:8px;
+}
+.asc-sub{font-size:13px;color:rgba(201,168,76,0.5);line-height:1.6;margin-bottom:20px;}
+.field-label{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:2px;
+  color:rgba(250,246,240,0.3);text-transform:uppercase;
+  margin-bottom:6px;text-align:left;
+}
+.text-input{
+  width:100%;background:rgba(250,246,240,0.04);
+  border:1px solid rgba(201,168,76,0.15);
+  border-radius:2px;padding:12px 14px;
+  font-size:14px;color:var(--cream);
+  font-family:'Cormorant Garamond',serif;
+  outline:none;margin-bottom:12px;
+  transition:border-color 0.2s;
+}
+.text-input:focus{border-color:var(--gold);}
+.text-input::placeholder{color:rgba(250,246,240,0.15);}
+.btn-gold{
+  width:100%;background:var(--gold);
+  color:var(--espresso);border:none;
+  padding:13px;font-size:13px;
+  font-family:'Playfair Display',serif;
+  font-weight:700;letter-spacing:0.06em;
+  cursor:pointer;transition:opacity 0.2s;border-radius:2px;
+}
+.btn-gold:hover{opacity:0.88;}
+.btn-gold:disabled{opacity:0.35;cursor:default;}
+.setup-note{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:1px;
+  color:rgba(250,246,240,0.2);margin-top:12px;line-height:1.7;
+}
+.setup-note a{color:rgba(201,168,76,0.4);}
+
+.brief-loading{
+  display:flex;flex-direction:column;
+  align-items:center;padding:50px 0;gap:14px;
+}
+.spinner{
+  width:28px;height:28px;
+  border:1.5px solid rgba(201,168,76,0.15);
+  border-top-color:var(--gold);
+  border-radius:50%;
+  animation:spin 0.85s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-msg{
+  font-family:'Cormorant Garamond',serif;
+  font-size:15px;font-style:italic;color:rgba(250,246,240,0.4);
+}
+.loading-step{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:2px;
+  color:rgba(201,168,76,0.4);min-height:16px;
+  transition:opacity 0.3s;
+}
+
+.uplift-strip{
+  background:rgba(201,168,76,0.06);
+  border:1px solid rgba(201,168,76,0.15);
+  border-radius:3px;padding:14px 15px;
+  display:flex;gap:10px;align-items:flex-start;
+  margin-bottom:12px;
+}
+.us-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.us-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:14px;font-style:italic;
+  color:rgba(250,246,240,0.6);line-height:1.65;
+}
+
+.brief-eyebrow{
+  font-family:'DM Mono',monospace;
+  font-size:8px;letter-spacing:3px;
+  color:rgba(201,168,76,0.3);text-transform:uppercase;
+  margin:4px 0 10px;
+}
+.brief-cards{display:flex;flex-direction:column;gap:8px;}
+
+.bcard{
+  background:rgba(250,246,240,0.03);
+  border:1px solid rgba(201,168,76,0.1);
+  border-radius:3px;cursor:pointer;
+  transition:border-color 0.2s;overflow:hidden;
+}
+.bcard.open{border-color:var(--bcard-accent,var(--gold));}
+.bcard-head{
+  padding:13px 14px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.bcard-left{display:flex;align-items:center;gap:10px;}
+.bcard-emoji{font-size:17px;}
+.bcard-title{
+  font-family:'Playfair Display',serif;
+  font-size:14px;font-weight:600;
+  color:rgba(250,246,240,0.5);transition:color 0.2s;
+}
+.bcard.open .bcard-title{color:var(--bcard-accent,var(--gold));}
+.bcard-chev{
+  font-size:16px;color:rgba(250,246,240,0.2);
+  transition:transform 0.25s ease;line-height:1;
+}
+.bcard.open .bcard-chev{transform:rotate(90deg);}
+.bcard-body{max-height:0;overflow:hidden;transition:max-height 0.35s ease;}
+.bcard.open .bcard-body{max-height:700px;}
+.bcard-inner{
+  padding:0 14px 14px;
+  border-top:1px solid rgba(250,246,240,0.04);
+  margin:0 14px;
+}
+.bcard-inner p{
+  font-family:'Cormorant Garamond',serif;
+  font-size:14px;color:rgba(250,246,240,0.55);
+  line-height:1.75;margin-top:12px;
+}
+
+.brief-error{
+  background:rgba(200,70,70,0.05);
+  border:1px solid rgba(200,70,70,0.15);
+  border-radius:3px;padding:20px;text-align:center;
+}
+.brief-error p{
+  font-family:'Cormorant Garamond',serif;
+  font-size:14px;color:rgba(200,100,100,0.8);line-height:1.6;
+}
+.btn-retry{
+  margin-top:12px;background:none;
+  border:1px solid rgba(200,70,70,0.2);
+  border-radius:2px;padding:8px 18px;
+  color:rgba(200,100,100,0.7);
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:1px;cursor:pointer;
+}
+.change-key-btn{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:1px;
+  color:rgba(250,246,240,0.2);
+  text-decoration:underline;background:none;
+  border:none;cursor:pointer;
+  margin-top:10px;display:block;
+  text-align:right;width:100%;
+}
+
+/* ══ WELLNESS PAGE ══ */
+#page-wellness{background:var(--cream);}
+.wellness-top{
+  background:var(--espresso);
+  padding:20px 20px 16px;
+  border-bottom:2px solid var(--gold-light);
+}
+.wellness-top-title{
+  font-family:'Playfair Display',serif;
+  font-size:20px;font-weight:700;color:var(--cream);
+}
+.wellness-top-sub{
+  font-family:'Cormorant Garamond',serif;
+  font-size:13px;font-style:italic;
+  color:rgba(250,246,240,0.35);margin-top:3px;
+}
+
+.wellness-body{padding:16px 20px 32px;}
+.w-section-label{
+  font-family:'DM Mono',monospace;
+  font-size:8px;letter-spacing:3px;
+  color:rgba(44,26,14,0.3);text-transform:uppercase;
+  margin:14px 0 8px;
+}
+.w-card{
+  background:var(--warm-white);
+  border:1px solid rgba(44,26,14,0.08);
+  border-radius:2px;padding:14px;
+  margin-bottom:8px;
+}
+.w-card-head{
+  display:flex;align-items:center;
+  justify-content:space-between;margin-bottom:10px;
+}
+.w-card-title{
+  font-family:'Playfair Display',serif;
+  font-size:15px;font-weight:600;color:var(--espresso);
+  display:flex;align-items:center;gap:8px;
+}
+.w-stepper{display:flex;align-items:center;gap:10px;}
+.w-step-btn{
+  width:30px;height:30px;border-radius:50%;
+  background:rgba(44,26,14,0.05);
+  border:1px solid rgba(44,26,14,0.12);
+  color:var(--espresso);font-size:16px;line-height:1;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all 0.15s;
+}
+.w-step-btn:active{background:var(--gold);border-color:var(--gold);color:white;}
+.w-step-val{
+  font-family:'Playfair Display',serif;
+  font-size:24px;font-weight:700;color:var(--espresso);
+  min-width:30px;text-align:center;
+}
+.w-unit{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:1px;
+  color:rgba(44,26,14,0.35);margin-top:4px;
+}
+
+.skincare-step{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 0;border-bottom:1px solid rgba(44,26,14,0.05);
+  cursor:pointer;
+}
+.skincare-step:last-child{border-bottom:none;}
+.skin-check{
+  width:18px;height:18px;border-radius:50%;
+  border:1.5px solid rgba(44,26,14,0.18);
+  flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;transition:all 0.18s;
+}
+.skin-check.done{background:var(--gold);border-color:var(--gold);}
+.skin-check.done::after{content:'✓';font-size:9px;color:white;font-weight:bold;}
+.skin-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:15px;color:var(--espresso);
+}
+.skin-text.done{text-decoration:line-through;opacity:0.4;}
+
+.mood-row{display:flex;gap:6px;margin-top:4px;}
+.mood-btn{
+  flex:1;background:rgba(44,26,14,0.03);
+  border:1px solid rgba(44,26,14,0.08);
+  border-radius:2px;padding:9px 4px;
+  text-align:center;cursor:pointer;
+  transition:all 0.18s;
+}
+.mood-btn.sel{border-color:var(--gold);background:rgba(201,168,76,0.08);}
+.mood-emoji{font-size:18px;}
+.mood-label{
+  font-family:'DM Mono',monospace;
+  font-size:8px;color:rgba(44,26,14,0.35);
+  margin-top:3px;letter-spacing:1px;
+}
+
+/* ══ FIRE PAGE ══ */
+#page-fire{background:var(--espresso);}
+.fire-top{
+  padding:20px 20px 16px;
+  border-bottom:1px solid rgba(201,168,76,0.12);
+}
+.fire-top-title{
+  font-family:'Playfair Display',serif;
+  font-size:20px;font-weight:700;color:var(--cream);
+}
+.fire-top-sub{
+  font-family:'Cormorant Garamond',serif;
+  font-size:13px;font-style:italic;
+  color:rgba(250,246,240,0.3);margin-top:3px;
+}
+.fire-body{padding:16px 20px 32px;}
+
+.fire-hero{
+  background:rgba(201,168,76,0.05);
+  border:1px solid rgba(201,168,76,0.15);
+  border-radius:3px;padding:18px;
+  margin-bottom:12px;position:relative;overflow:hidden;
+}
+.fire-hero::after{
+  content:'🔥';position:absolute;
+  right:14px;top:50%;transform:translateY(-50%);
+  font-size:44px;opacity:0.06;
+}
+.fh-label{
+  font-family:'DM Mono',monospace;
+  font-size:8px;letter-spacing:3px;
+  color:var(--gold);text-transform:uppercase;margin-bottom:6px;
+}
+.fh-value{
+  font-family:'Playfair Display',serif;
+  font-size:36px;font-weight:900;
+  color:var(--cream);line-height:1;
+}
+.fh-sub{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:1px;
+  color:rgba(250,246,240,0.25);margin-top:6px;
+}
+.fh-target{
+  font-family:'Cormorant Garamond',serif;
+  font-size:12px;font-style:italic;
+  color:rgba(201,168,76,0.5);margin-top:4px;
+}
+
+.fire-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.fire-metric{
+  background:rgba(250,246,240,0.03);
+  border:1px solid rgba(201,168,76,0.1);
+  border-radius:3px;padding:13px;
+}
+.fm-label{
+  font-family:'DM Mono',monospace;
+  font-size:8px;letter-spacing:2px;
+  color:rgba(201,168,76,0.4);text-transform:uppercase;margin-bottom:5px;
+}
+.fm-value{
+  font-family:'Playfair Display',serif;
+  font-size:19px;font-weight:700;color:var(--cream);
+}
+.fm-sub{
+  font-family:'DM Mono',monospace;
+  font-size:8px;color:rgba(250,246,240,0.2);margin-top:3px;
+}
+
+.fire-progress{
+  background:rgba(250,246,240,0.03);
+  border:1px solid rgba(201,168,76,0.1);
+  border-radius:3px;padding:14px;margin-bottom:12px;
+}
+.fp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+.fp-title{
+  font-family:'Playfair Display',serif;
+  font-size:14px;font-weight:600;color:var(--cream);
+}
+.fp-pct{
+  font-family:'Playfair Display',serif;
+  font-size:20px;font-weight:900;color:var(--gold);
+}
+.fp-bar-wrap{height:5px;background:rgba(201,168,76,0.1);border-radius:2px;overflow:hidden;}
+.fp-bar-fill{
+  height:100%;border-radius:2px;
+  background:linear-gradient(90deg,var(--gold-dark),var(--gold));
+  transition:width 1.3s ease;
+}
+.fp-labels{
+  display:flex;justify-content:space-between;margin-top:6px;
+}
+.fp-label-sm{
+  font-family:'DM Mono',monospace;
+  font-size:8px;color:rgba(250,246,240,0.2);
+}
+
+.fire-form{
+  background:rgba(250,246,240,0.03);
+  border:1px solid rgba(201,168,76,0.1);
+  border-radius:3px;padding:16px;
+}
+.fire-form-title{
+  font-family:'DM Mono',monospace;
+  font-size:8px;letter-spacing:3px;
+  color:rgba(201,168,76,0.4);text-transform:uppercase;
+  margin-bottom:14px;
+}
+
+/* ══ GLOBAL ANIMS ══ */
+@keyframes fadeInPage{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.page.active .anim{animation:fadeInPage 0.3s ease both;}
+.page.active .anim:nth-child(1){animation-delay:0.04s}
+.page.active .anim:nth-child(2){animation-delay:0.08s}
+.page.active .anim:nth-child(3){animation-delay:0.12s}
+.page.active .anim:nth-child(4){animation-delay:0.16s}
+.page.active .anim:nth-child(5){animation-delay:0.20s}
+.page.active .anim:nth-child(6){animation-delay:0.24s}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">Her<br><em>ROI</em><br>Life</div>
+  <div class="splash-tag">✦ Return on Intention ✦</div>
+  <div class="splash-line"></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">Her ROI Life</div>
+      <div class="topbar-date" id="topbar-date"></div>
+    </div>
+    <div class="topbar-sub">Return on Intention · 2026</div>
+  </div>
+
+  <!-- PAGES -->
+  <div class="pages">
+
+    <!-- ── HOME ── -->
+    <div class="page active" id="page-home">
+      <div class="home-hero anim">
+        <div class="home-greeting">Good Morning,<br><em>Tee.</em> 🤍</div>
+        <div class="home-date-full" id="home-date-full"></div>
+      </div>
+
+      <div class="scripture-card anim">
+        <div class="sc-label">Today's Word</div>
+        <div class="sc-text" id="sc-text"></div>
+        <div class="sc-ref" id="sc-ref"></div>
+      </div>
+
+      <div class="home-progress anim">
+        <div class="hp-label">
+          <span>2026 Intentions</span>
+          <span id="hp-pct-label">0%</span>
+        </div>
+        <div class="hp-bar-wrap">
+          <div class="hp-bar-fill" id="hp-bar" style="width:0%"></div>
+        </div>
+        <div class="hp-stats">
+          <span id="hp-done-label">0 honored</span>
+          <span id="hp-total-label">0 total</span>
+        </div>
+      </div>
+
+      <div class="home-nav anim">
+        <div class="hnc" onclick="switchTab('brief')">
+          <div class="hnc-icon">🗞️</div>
+          <div class="hnc-title">Daily Brief</div>
+          <div class="hnc-desc">Your morning news, calm & balanced</div>
+        </div>
+        <div class="hnc" onclick="switchTab('planner')">
+          <div class="hnc-icon">🎯</div>
+          <div class="hnc-title">ROI Planner</div>
+          <div class="hnc-desc">Your quarterly intentions</div>
+        </div>
+        <div class="hnc" onclick="switchTab('wellness')">
+          <div class="hnc-icon">💆🏾‍♀️</div>
+          <div class="hnc-title">Wellness</div>
+          <div class="hnc-desc">Movement, water, mood & skin</div>
+        </div>
+        <div class="hnc" onclick="switchTab('fire')">
+          <div class="hnc-icon">🔥</div>
+          <div class="hnc-title">FIRE Track</div>
+          <div class="hnc-desc">Financial independence progress</div>
+        </div>
+      </div>
+
+      <div class="mantra-strip anim">
+        <div class="mantra-track">
+          <span class="mantra-item">Return on Intention</span><span class="mantra-item">◆</span>
+          <span class="mantra-item">Stay the Course</span><span class="mantra-item">◆</span>
+          <span class="mantra-item">Be Your Own Testimonial</span><span class="mantra-item">◆</span>
+          <span class="mantra-item">Invest in Her</span><span class="mantra-item">◆</span>
+          <span class="mantra-item">She Chose Herself</span><span class="mantra-item">◆</span>
+          <span class="mantra-item">Return on Intention</span><span class="mantra-item">◆</span>
+          <span class="mantra-item">Stay the Course</span><span class="mantra-item">◆</span>
+          <span class="mantra-item">Be Your Own Testimonial</span><span class="mantra-item">◆</span>
+          <span class="mantra-item">Invest in Her</span><span class="mantra-item">◆</span>
+          <span class="mantra-item">She Chose Herself</span><span class="mantra-item">◆</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PLANNER ── -->
+    <div class="page" id="page-planner">
+      <div class="planner-top">
+        <div class="planner-top-row">
+          <div class="planner-title">Quarterly Rhythm</div>
+          <div class="planner-year">2026</div>
+        </div>
+        <div class="q-tabs">
+          <button class="q-tab active" onclick="showQ('q1')">Q1</button>
+          <button class="q-tab" onclick="showQ('q2')">Q2</button>
+          <button class="q-tab" onclick="showQ('q3')">Q3</button>
+          <button class="q-tab" onclick="showQ('q4')">Q4</button>
+        </div>
+      </div>
+
+      <div class="progress-strip">
+        <div class="ps-row">
+          <div class="ps-title" id="ps-title">Q1 Progress</div>
+          <div class="ps-pct" id="ps-pct">0%</div>
+        </div>
+        <div class="ps-bar-wrap">
+          <div class="ps-bar-fill q1-fill" id="ps-bar" style="width:0%"></div>
+        </div>
+        <div class="ps-sub" id="ps-sub">0 of 0 intentions honored</div>
+      </div>
+
+      <!-- Q1 -->
+      <div class="q-panel active" id="qpanel-q1">
+        <div class="q-panel-header">
+          <div class="q-panel-num q1-color">Q1 · March 2026</div>
+          <div class="q-panel-title">Launch</div>
+          <div class="q-panel-theme">Plant the seeds intentionally</div>
+        </div>
+        <div class="init-list" id="list-q1">
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🧘</span><div class="init-text">Pilates trial — 8 days, T/Th 8-9pm + Sat 8am<span class="init-note">Remove cancellation if it clicks by mid-March</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">✨</span><div class="init-text">Book med spa consultation<span class="init-note">First treatment before Q1 ends</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🕯️</span><div class="init-text">Book first candle making class<span class="init-note">$35 — explore as monthly outlet</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🥐</span><div class="init-text">Weekly baking with daughter<span class="init-note">Your thing — protect it</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">⛪</span><div class="init-text">Begin church visits on Sundays<span class="init-note">Visit 2-3 options this quarter</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🌸</span><div class="init-text">Spring Fling coordination with cousin<span class="init-note">Split the weight — April is execution</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🏊</span><div class="init-text">Research & enroll daughter in swim + dance<span class="init-note">For April start</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🌿</span><div class="init-text">Wellness weekend — Q1<span class="init-note">Attend and assess. Solo if needed.</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">✈️</span><div class="init-text">Book April family vacation<span class="init-note">If not already booked</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🥂</span><div class="init-text">Brunch or dinner with a friend<span class="init-note">One this month — any friend, just go</span></div></div>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q-panel" id="qpanel-q2">
+        <div class="q-panel-header">
+          <div class="q-panel-num q2-color">Q2 · April – June 2026</div>
+          <div class="q-panel-title">Build</div>
+          <div class="q-panel-theme">Let the rhythm take root</div>
+        </div>
+        <div class="init-list" id="list-q2">
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🧘</span><div class="init-text">Pilates — locked habit<span class="init-note">T/Th/Sat on autopilot</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">✨</span><div class="init-text">Skincare cadence running<span class="init-note">Treatments on med spa schedule</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🕯️</span><div class="init-text">Candle making monthly<span class="init-note">Reassess after month 3</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🥐</span><div class="init-text">Weekly baking with daughter<span class="init-note">Occasional all-three bonus — not a replacement</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">⛪</span><div class="init-text">Landing somewhere consistent with church</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🌸</span><div class="init-text">Spring Fling — execute in April with cousin</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🏊</span><div class="init-text">Daughter's swim + dance running weekly</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🌿</span><div class="init-text">Wellness weekend — Q2<span class="init-note">Solo or group, protect the date</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">💑</span><div class="init-text">Husband finds couples community<span class="init-note">You show up — he leads this one</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">✈️</span><div class="init-text">April family vacation — happens this quarter</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🥂</span><div class="init-text">Brunch or dinner with a friend<span class="init-note">Once per month — rotate freely</span></div></div>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q-panel" id="qpanel-q3">
+        <div class="q-panel-header">
+          <div class="q-panel-num q3-color">Q3 · July – September 2026</div>
+          <div class="q-panel-title">Deepen</div>
+          <div class="q-panel-theme">Trust what's been built</div>
+        </div>
+        <div class="init-list" id="list-q3">
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🧘</span><div class="init-text">Pilates audit<span class="init-note">Consistent? Stay. Not? Solve the barrier.</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">✨</span><div class="init-text">Skincare mid-year check in with med spa</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🕯️</span><div class="init-text">Candle making — commit or close<span class="init-note">Real hobby or graceful exit. Decide.</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🥐</span><div class="init-text">Weekly baking with daughter — unchanged</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">⛪</span><div class="init-text">Church — consistent and settled</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🏊</span><div class="init-text">Daughter's activities — assess if she still loves both</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🌿</span><div class="init-text">Wellness weekend — Q3 protected</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">✈️</span><div class="init-text">Cousins trip — most likely lands here</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">💑</span><div class="init-text">Your thing with husband — identified and happening<span class="init-note">If not, Q3 is the conversation</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🎓</span><div class="init-text">Scholarship — map the infrastructure<span class="init-note">Clarity only. 2027/2028 cycle prep.</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🥂</span><div class="init-text">Brunch or dinner with a friend<span class="init-note">Once per month this quarter</span></div></div>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q-panel" id="qpanel-q4">
+        <div class="q-panel-header">
+          <div class="q-panel-num q4-color">Q4 · October – December 2026</div>
+          <div class="q-panel-title">Reflect & Reset</div>
+          <div class="q-panel-theme">Become the testimony</div>
+        </div>
+        <div class="init-list" id="list-q4">
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🧘</span><div class="init-text">Pilates — this is just life now</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">✨</span><div class="init-text">Skincare year-end check in<span class="init-note">Assess results — adjust 2027 plan</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🕯️</span><div class="init-text">Candle making — still in rotation or gracefully retired</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🥐</span><div class="init-text">Weekly baking with daughter<span class="init-note">Holiday season makes this extra special</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">⛪</span><div class="init-text">Church — holiday services become family moments</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🏊</span><div class="init-text">Daughter's activities — re-enroll or rotate</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🌿</span><div class="init-text">Wellness weekend — Q4 protected<span class="init-note">Holiday pressure makes this one critical</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🎂</span><div class="init-text">Birthday trip — October<span class="init-note">Book early. Q4 will try to take it.</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">✈️</span><div class="init-text">October family vacation<span class="init-note">Watch calendar with bday trip — consider shifting one</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🎓</span><div class="init-text">Scholarship — launch for 2027/2028 cycle</div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">💡</span><div class="init-text">Her ROI Life annual reflection<span class="init-note">What had the highest return on intention?</span></div></div>
+          <div class="init-item" onclick="toggle(this)"><div class="init-check"></div><span class="init-emoji">🥂</span><div class="init-text">Brunch or dinner with a friend<span class="init-note">Once per month this quarter</span></div></div>
+        </div>
+      </div>
+
+      <!-- Non-negotiables -->
+      <div style="padding:0 20px 32px;" id="anchors-block">
+        <div class="w-section-label" style="color:rgba(44,26,14,0.3);">Non-Negotiables</div>
+        <div class="anchors-block">
+          <div class="ab-label">The Two Anchors</div>
+          <div class="anchor-pill"><span>🧘</span> Pilates — Tuesday, Thursday, Saturday</div>
+          <div class="anchor-pill"><span>🌿</span> Quarterly Wellness Weekend — once per quarter, no exceptions</div>
+          <div class="ab-label" style="margin-top:16px;">Standing Weekly Rhythm</div>
+          <div class="anchor-pill"><span>🧘</span> Tue + Thu — Pilates stretch, 8-9pm</div>
+          <div class="anchor-pill"><span>🧘</span> Saturday 8am — Pilates</div>
+          <div class="anchor-pill"><span>🥐</span> Weekend — baking with your daughter</div>
+          <div class="anchor-pill"><span>⛪</span> Sunday morning — church</div>
+          <div class="anchor-pill"><span>🥂</span> Monthly — brunch or dinner with a friend</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BRIEF ── -->
+    <div class="page" id="page-brief">
+      <div class="brief-top">
+        <div class="brief-page-title">Daily Brief</div>
+        <button class="btn-refresh" id="refresh-btn" onclick="loadBrief()">↻ Refresh</button>
+      </div>
+      <div class="brief-body">
+        <div id="brief-setup" style="display:none;">
+          <div class="api-setup-card">
+            <div class="asc-title">Connect Your Brief</div>
+            <div class="asc-sub">Add your Anthropic API key once and fresh news loads every morning — real stories, calm tone, always yours.</div>
+            <div class="field-label">Anthropic API Key</div>
+            <input type="password" class="text-input" id="api-input" placeholder="sk-ant-..." autocomplete="off" spellcheck="false"/>
+            <button class="btn-gold" onclick="saveApiKey()">Activate Daily Brief →</button>
+            <p class="setup-note">Stored only on this device. Never shared.<br/><a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys</p>
+          </div>
+        </div>
+        <div id="brief-main" style="display:none;">
+          <div id="brief-loading" style="display:none;">
+            <div class="brief-loading">
+              <div class="spinner"></div>
+              <div class="loading-msg">Pulling your brief…</div>
+              <div class="loading-step" id="brief-step">Searching today's news</div>
+            </div>
+          </div>
+          <div id="brief-content" style="display:none;"></div>
+          <div id="brief-error" style="display:none;">
+            <div class="brief-error">
+              <p id="brief-error-msg">Could not load your brief. Check connection and try again.</p>
+              <button class="btn-retry" onclick="loadBrief()">Try Again</button>
+            </div>
+            <button class="change-key-btn" onclick="resetApiKey()">Change API key</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── WELLNESS ── -->
+    <div class="page" id="page-wellness">
+      <div class="wellness-top">
+        <div class="wellness-top-title">Wellness Check-In</div>
+        <div class="wellness-top-sub" id="wellness-date-sub">Today's rhythm</div>
+      </div>
+      <div class="wellness-body">
+        <div class="w-section-label">Movement</div>
+        <div class="w-card">
+          <div class="w-card-head">
+            <div class="w-card-title">💧 Water</div>
+            <div class="w-stepper">
+              <button class="w-step-btn" onclick="adjWater(-1)">−</button>
+              <div class="w-step-val" id="water-val">0</div>
+              <button class="w-step-btn" onclick="adjWater(1)">+</button>
+            </div>
+          </div>
+          <div class="w-unit">glasses today</div>
+        </div>
+        <div class="w-card">
+          <div class="w-card-head">
+            <div class="w-card-title">🧘 Pilates</div>
+            <div class="w-stepper">
+              <button class="w-step-btn" onclick="adjPilates(-1)">−</button>
+              <div class="w-step-val" id="pilates-val">0</div>
+              <button class="w-step-btn" onclick="adjPilates(1)">+</button>
+            </div>
+          </div>
+          <div class="w-unit">sessions this week</div>
+        </div>
+
+        <div class="w-section-label">Skincare</div>
+        <div class="w-card">
+          <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;color:rgba(44,26,14,0.35);margin-bottom:8px;">MORNING</div>
+          <div id="skincare-am"></div>
+          <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;color:rgba(44,26,14,0.35);margin:12px 0 8px;">EVENING</div>
+          <div id="skincare-pm"></div>
+        </div>
+
+        <div class="w-section-label">Mood</div>
+        <div class="w-card">
+          <div class="mood-row" id="mood-row">
+            <div class="mood-btn" onclick="setMood(0)"><div class="mood-emoji">😩</div><div class="mood-label">Hard</div></div>
+            <div class="mood-btn" onclick="setMood(1)"><div class="mood-emoji">😐</div><div class="mood-label">Okay</div></div>
+            <div class="mood-btn" onclick="setMood(2)"><div class="mood-emoji">🙂</div><div class="mood-label">Good</div></div>
+            <div class="mood-btn" onclick="setMood(3)"><div class="mood-emoji">✨</div><div class="mood-label">Great</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FIRE ── -->
+    <div class="page" id="page-fire">
+      <div class="fire-top">
+        <div class="fire-top-title">FIRE Dashboard</div>
+        <div class="fire-top-sub">Financial Independence · Early 50s</div>
+      </div>
+      <div class="fire-body">
+        <div class="fire-hero">
+          <div class="fh-label">Net Worth Snapshot</div>
+          <div class="fh-value" id="fire-nw">$0</div>
+          <div class="fh-sub">Last updated: <span id="fire-updated">—</span></div>
+          <div class="fh-target">🎯 FIRE Target: Early 50s · Stay the course</div>
+        </div>
+        <div class="fire-grid">
+          <div class="fire-metric">
+            <div class="fm-label">Monthly Savings</div>
+            <div class="fm-value" id="fire-ms">$0</div>
+            <div class="fm-sub">this month</div>
+          </div>
+          <div class="fire-metric">
+            <div class="fm-label">FIRE Number</div>
+            <div class="fm-value" id="fire-fn">—</div>
+            <div class="fm-sub">target</div>
+          </div>
+        </div>
+        <div class="fire-progress">
+          <div class="fp-row">
+            <div class="fp-title">Progress to FIRE</div>
+            <div class="fp-pct" id="fire-pct">0%</div>
+          </div>
+          <div class="fp-bar-wrap">
+            <div class="fp-bar-fill" id="fire-bar" style="width:0%"></div>
+          </div>
+          <div class="fp-labels">
+            <span class="fp-label-sm">$0</span>
+            <span class="fp-label-sm" id="fire-target-lbl">—</span>
+          </div>
+        </div>
+        <div class="fire-form">
+          <div class="fire-form-title">Update Your Numbers</div>
+          <div class="field-label" style="color:rgba(201,168,76,0.4);">Current Net Worth ($)</div>
+          <input type="number" class="text-input" id="fire-nw-in" placeholder="e.g. 250000" style="margin-bottom:10px;"/>
+          <div class="field-label" style="color:rgba(201,168,76,0.4);">Monthly Savings ($)</div>
+          <input type="number" class="text-input" id="fire-ms-in" placeholder="e.g. 3500" style="margin-bottom:10px;"/>
+          <div class="field-label" style="color:rgba(201,168,76,0.4);">FIRE Target ($)</div>
+          <input type="number" class="text-input" id="fire-fn-in" placeholder="e.g. 2000000" style="margin-bottom:14px;"/>
+          <button class="btn-gold" onclick="saveFireNums()">Save Numbers</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /pages -->
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" id="tab-home" onclick="switchTab('home')">
+      <div class="tab-pip"></div>
+      <span class="tab-icon">✦</span>
+      <span class="tab-label">Home</span>
+    </button>
+    <button class="tab" id="tab-planner" onclick="switchTab('planner')">
+      <div class="tab-pip"></div>
+      <span class="tab-icon">🎯</span>
+      <span class="tab-label">Planner</span>
+    </button>
+    <button class="tab" id="tab-brief" onclick="switchTab('brief')">
+      <div class="tab-pip"></div>
+      <span class="tab-icon">🗞️</span>
+      <span class="tab-label">Brief</span>
+    </button>
+    <button class="tab" id="tab-wellness" onclick="switchTab('wellness')">
+      <div class="tab-pip"></div>
+      <span class="tab-icon">💆🏾‍♀️</span>
+      <span class="tab-label">Wellness</span>
+    </button>
+    <button class="tab" id="tab-fire" onclick="switchTab('fire')">
+      <div class="tab-pip"></div>
+      <span class="tab-icon">🔥</span>
+      <span class="tab-label">FIRE</span>
+    </button>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ══ CONSTANTS ══
+const SAVE_KEY    = 'heroilife-2026';
+const BRIEF_KEY   = 'heroi_brief_apikey';
+const BRIEF_CACHE = 'heroi_brief_cache';
+const BRIEF_DATE  = 'heroi_brief_cachedate';
+const WELLNESS_K  = 'heroi_wellness';
+const FIRE_K      = 'heroi_fire';
+
+const SCRIPTURES = [
+  {t:'"For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you, plans to give you hope and a future."',r:'Jeremiah 29:11'},
+  {t:'"She is clothed with strength and dignity, and she laughs without fear of the future."',r:'Proverbs 31:25'},
+  {t:'"Trust in the Lord with all your heart and lean not on your own understanding; in all your ways submit to him, and he will make your paths straight."',r:'Proverbs 3:5-6'},
+  {t:'"I can do all this through him who gives me strength."',r:'Philippians 4:13'},
+  {t:'"Commit to the Lord whatever you do, and he will establish your plans."',r:'Proverbs 16:3'},
+  {t:'"But those who hope in the Lord will renew their strength. They will soar on wings like eagles."',r:'Isaiah 40:31'},
+  {t:'"The Lord your God is with you, the Mighty Warrior who saves. He will take great delight in you."',r:'Zephaniah 3:17'},
+];
+
+// ══ INIT ══
+window.addEventListener('load', () => {
+  setTimeout(()=>{
+    const s=document.getElementById('splash');
+    s.classList.add('out');
+    setTimeout(()=>s.style.display='none',700);
+  },1900);
+  setDates();
+  setScripture();
+  loadPlannerState();
+  initBrief();
+  initWellness();
+  initFire();
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+});
+
+function setDates(){
+  const d=new Date();
+  const long=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const short=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  document.getElementById('topbar-date').textContent=short;
+  document.getElementById('home-date-full').textContent=long;
+  const ws=document.getElementById('wellness-date-sub');
+  if(ws) ws.textContent=long;
+}
+
+function setScripture(){
+  const s=SCRIPTURES[new Date().getDay()%SCRIPTURES.length];
+  document.getElementById('sc-text').textContent=s.t;
+  document.getElementById('sc-ref').textContent=s.r;
+}
+
+// ══ TABS ══
+function switchTab(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='brief') checkBriefState();
+}
+
+// ══ PLANNER ══
+let plannerState = {};
+
+function loadPlannerState(){
+  plannerState = JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');
+  document.querySelectorAll('.init-item').forEach((item,i)=>{
+    item.dataset.id='init-'+i;
+    if(plannerState[item.dataset.id]) item.classList.add('checked');
+  });
+  updateProgress('q1');
+  updateHomeProgress();
+}
+
+function toggle(item){
+  item.classList.toggle('checked');
+  plannerState[item.dataset.id]=item.classList.contains('checked');
+  localStorage.setItem(SAVE_KEY,JSON.stringify(plannerState));
+  const qId=item.closest('.q-panel')?.id?.replace('qpanel-','');
+  if(qId) updateProgress(qId);
+  updateHomeProgress();
+}
+
+function showQ(q){
+  document.querySelectorAll('.q-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.q-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('qpanel-'+q).classList.add('active');
+  document.querySelectorAll('.q-tab').forEach((t,i)=>{
+    if(['q1','q2','q3','q4'][i]===q) t.classList.add('active');
+  });
+  updateProgress(q);
+  // update bar color
+  const bar=document.getElementById('ps-bar');
+  bar.className='ps-bar-fill '+q+'-fill';
+}
+
+function updateProgress(q){
+  const items=document.querySelectorAll(`#qpanel-${q} .init-item`);
+  const done=[...items].filter(i=>i.classList.contains('checked')).length;
+  const total=items.length;
+  const pct=total?Math.round((done/total)*100):0;
+  document.getElementById('ps-pct').textContent=pct+'%';
+  setTimeout(()=>{document.getElementById('ps-bar').style.width=pct+'%';},100);
+  document.getElementById('ps-title').textContent=q.toUpperCase()+' Progress';
+  document.getElementById('ps-sub').textContent=done+' of '+total+' intentions honored';
+}
+
+function updateHomeProgress(){
+  const all=document.querySelectorAll('.init-item');
+  const done=[...all].filter(i=>i.classList.contains('checked')).length;
+  const total=all.length;
+  const pct=total?Math.round((done/total)*100):0;
+  document.getElementById('hp-pct-label').textContent=pct+'%';
+  document.getElementById('hp-done-label').textContent=done+' honored';
+  document.getElementById('hp-total-label').textContent=total+' total';
+  setTimeout(()=>{document.getElementById('hp-bar').style.width=pct+'%';},200);
+}
+
+// ══ BRIEF ══
+function initBrief(){ checkBriefState(); }
+function checkBriefState(){
+  const key=localStorage.getItem(BRIEF_KEY);
+  const setup=document.getElementById('brief-setup');
+  const main=document.getElementById('brief-main');
+  if(!key){setup.style.display='block';main.style.display='none';}
+  else{setup.style.display='none';main.style.display='block';tryBriefCache();}
+}
+function saveApiKey(){
+  const v=document.getElementById('api-input').value.trim();
+  if(!v) return;
+  localStorage.setItem(BRIEF_KEY,v);
+  checkBriefState();
+  loadBrief();
+}
+function resetApiKey(){
+  localStorage.removeItem(BRIEF_KEY);
+  localStorage.removeItem(BRIEF_CACHE);
+  localStorage.removeItem(BRIEF_DATE);
+  checkBriefState();
+}
+function tryBriefCache(){
+  const today=new Date().toDateString();
+  const cache=localStorage.getItem(BRIEF_CACHE);
+  const date=localStorage.getItem(BRIEF_DATE);
+  if(cache&&date===today) renderBrief(JSON.parse(cache));
+  else loadBrief();
+}
+
+const BSTEPS=['Searching today\'s news…','Finding uplifting stories…','Checking health & wellness…','Picking your recipe…','Writing your brief…'];
+const BMETA={
+  world:{e:'🌍',l:'World News',a:'rgba(201,168,76,0.8)'},
+  economy:{e:'📈',l:'Economy',a:'#7EC8A9'},
+  health:{e:'💪',l:'Health',a:'#A9C8E8'},
+  education:{e:'📚',l:'Education',a:'#D4A8E0'},
+  neighbors:{e:'🤝',l:'Good Neighbors',a:'#E8C4A0'},
+  recipe:{e:'🍋',l:'Recipe of the Day',a:'var(--gold)'},
+};
+
+async function loadBrief(){
+  const apiKey=localStorage.getItem(BRIEF_KEY);
+  if(!apiKey) return;
+  const loading=document.getElementById('brief-loading');
+  const content=document.getElementById('brief-content');
+  const error=document.getElementById('brief-error');
+  const rb=document.getElementById('refresh-btn');
+  loading.style.display='block';content.style.display='none';error.style.display='none';
+  rb.disabled=true;
+  let si=0;const stepEl=document.getElementById('brief-step');
+  stepEl.textContent=BSTEPS[0];
+  const iv=setInterval(()=>{si=(si+1)%BSTEPS.length;stepEl.style.opacity='0';setTimeout(()=>{stepEl.textContent=BSTEPS[si];stepEl.style.opacity='1';},200);},2200);
+  const today=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const prompt=`Today is ${today}. Generate a morning brief for Terra ("Tee"), SVP of Learning & Development, faith-rooted, married with a young daughter, lives in Stockbridge GA, pursuing wellness and financial independence.
+
+Rules: calm factual tone, no panic/fear framing, balanced, uplifting close.
+
+Return ONLY valid JSON (no markdown, no backticks):
+{"uplift":"Grounding thought, not news, end with emoji.","world":"Top 1-2 world/US stories, calm factual.","economy":"Brief market update, practical.","health":"Interesting health/wellness story, positive.","education":"Education or parenting story.","neighbors":"Heartwarming community or kindness story.","recipe":"Seasonal recipe: title then 3-5 simple steps, something a mom and young daughter could make together."}
+
+Use web search for real current stories.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-calls':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1800,tools:[{type:'web_search_20250305',name:'web_search'}],messages:[{role:'user',content:prompt}]}),
+    });
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||`API ${res.status}`);}
+    const data=await res.json();
+    const tb=[...data.content].reverse().find(b=>b.type==='text');
+    if(!tb) throw new Error('No response');
+    let raw=tb.text.trim().replace(/^```json\s*/i,'').replace(/^```/,'').replace(/```$/,'').trim();
+    const brief=JSON.parse(raw);
+    localStorage.setItem(BRIEF_CACHE,JSON.stringify(brief));
+    localStorage.setItem(BRIEF_DATE,new Date().toDateString());
+    clearInterval(iv);loading.style.display='none';rb.disabled=false;
+    renderBrief(brief);
+  }catch(err){
+    clearInterval(iv);loading.style.display='none';rb.disabled=false;
+    error.style.display='block';
+    document.getElementById('brief-error-msg').textContent=
+      err.message.includes('401')?'Invalid API key. Please update below.':
+      err.message.includes('429')?'Rate limit — wait a minute then refresh.':
+      'Could not load brief. Check connection and try again.';
+  }
+}
+
+function renderBrief(brief){
+  const c=document.getElementById('brief-content');
+  c.innerHTML='';
+  if(brief.uplift){
+    const u=document.createElement('div');
+    u.className='uplift-strip';
+    u.innerHTML=`<span class="us-icon">✨</span><span class="us-text">${esc(brief.uplift)}</span>`;
+    c.appendChild(u);
+  }
+  const lbl=document.createElement('div');lbl.className='brief-eyebrow';lbl.textContent='Tap to expand';c.appendChild(lbl);
+  const wrap=document.createElement('div');wrap.className='brief-cards';
+  ['world','economy','health','education','neighbors','recipe'].forEach((k,i)=>{
+    if(!brief[k]) return;
+    const m=BMETA[k];
+    const card=document.createElement('div');
+    card.className='bcard';
+    card.style.cssText=`--bcard-accent:${m.a}`;
+    card.onclick=()=>card.classList.toggle('open');
+    const paras=brief[k].split('\n').filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('');
+    card.innerHTML=`<div class="bcard-head"><div class="bcard-left"><span class="bcard-emoji">${m.e}</span><span class="bcard-title">${m.l}</span></div><span class="bcard-chev">›</span></div><div class="bcard-body"><div class="bcard-inner">${paras}</div></div>`;
+    wrap.appendChild(card);
+  });
+  c.appendChild(wrap);
+  const ck=document.createElement('button');ck.className='change-key-btn';ck.textContent='Change API key';ck.onclick=resetApiKey;c.appendChild(ck);
+  c.style.display='block';
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ══ WELLNESS ══
+let W={};
+const AM=['Cleanser','Vitamin C Serum','Moisturizer','SPF 50'];
+const PM=['Double Cleanse','Retinol','Niacinamide','Night Cream'];
+
+function initWellness(){
+  W=JSON.parse(localStorage.getItem(WELLNESS_K)||'{}');
+  const today=new Date().toDateString();
+  if(W.date!==today) W={date:today,water:0,pilates:0,am:AM.map(()=>false),pm:PM.map(()=>false),mood:null};
+  document.getElementById('water-val').textContent=W.water||0;
+  document.getElementById('pilates-val').textContent=W.pilates||0;
+  renderSkincare();
+  if(W.mood!=null) document.querySelectorAll('.mood-btn').forEach((b,i)=>b.classList.toggle('sel',i===W.mood));
+}
+function saveW(){localStorage.setItem(WELLNESS_K,JSON.stringify(W));}
+function adjWater(n){W.water=Math.max(0,Math.min(12,(W.water||0)+n));saveW();document.getElementById('water-val').textContent=W.water;}
+function adjPilates(n){W.pilates=Math.max(0,Math.min(7,(W.pilates||0)+n));saveW();document.getElementById('pilates-val').textContent=W.pilates;}
+function setMood(i){W.mood=i;saveW();document.querySelectorAll('.mood-btn').forEach((b,mi)=>b.classList.toggle('sel',mi===i));}
+function renderSkincare(){
+  function build(steps,state,cont){
+    cont.innerHTML='';
+    steps.forEach((s,i)=>{
+      const row=document.createElement('div');row.className='skincare-step';
+      row.onclick=()=>{state[i]=!state[i];saveW();renderSkincare();};
+      row.innerHTML=`<div class="skin-check ${state[i]?'done':''}"></div><span class="skin-text ${state[i]?'done':''}">${s}</span>`;
+      cont.appendChild(row);
+    });
+  }
+  if(!W.am||W.am.length!==AM.length) W.am=AM.map(()=>false);
+  if(!W.pm||W.pm.length!==PM.length) W.pm=PM.map(()=>false);
+  build(AM,W.am,document.getElementById('skincare-am'));
+  build(PM,W.pm,document.getElementById('skincare-pm'));
+}
+
+// ══ FIRE ══
+function initFire(){
+  const f=JSON.parse(localStorage.getItem(FIRE_K)||'{}');
+  if(f.nw) document.getElementById('fire-nw-in').value=f.nw;
+  if(f.ms) document.getElementById('fire-ms-in').value=f.ms;
+  if(f.fn) document.getElementById('fire-fn-in').value=f.fn;
+  renderFire(f);
+}
+function fmt(n){if(!n) return '$0';return n>=1000000?'$'+(n/1000000).toFixed(1)+'M':n>=1000?'$'+(n/1000).toFixed(0)+'K':'$'+Number(n).toLocaleString();}
+function saveFireNums(){
+  const f={
+    nw:parseFloat(document.getElementById('fire-nw-in').value)||0,
+    ms:parseFloat(document.getElementById('fire-ms-in').value)||0,
+    fn:parseFloat(document.getElementById('fire-fn-in').value)||0,
+    updated:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+  };
+  localStorage.setItem(FIRE_K,JSON.stringify(f));
+  renderFire(f);
+}
+function renderFire(f){
+  document.getElementById('fire-nw').textContent=fmt(f.nw);
+  document.getElementById('fire-ms').textContent=fmt(f.ms);
+  document.getElementById('fire-fn').textContent=f.fn?fmt(f.fn):'—';
+  document.getElementById('fire-updated').textContent=f.updated||'—';
+  document.getElementById('fire-target-lbl').textContent=f.fn?fmt(f.fn):'—';
+  if(f.fn&&f.nw){
+    const pct=Math.min(100,Math.round((f.nw/f.fn)*100));
+    document.getElementById('fire-pct').textContent=pct+'%';
+    setTimeout(()=>{document.getElementById('fire-bar').style.width=pct+'%';},300);
+  }
+}
+</script>
+</body>
+</html>
